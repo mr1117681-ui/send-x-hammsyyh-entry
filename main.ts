@@ -7,8 +7,11 @@ import { fileURLToPath } from "node:url";
 const root = dirname(fileURLToPath(import.meta.url));
 const raw = readFileSync(join(root, "POST.json"), "utf8");
 const data = JSON.parse(raw) as { url?: unknown };
-if (typeof data.url !== "string" || !data.url.startsWith("https://x.com/")) {
-  throw new Error("POST.json must contain a valid https://x.com/ status URL");
+const statusUrlPattern = /^https:\/\/x\.com\/[A-Za-z0-9_]+\/status\/[0-9]+$/;
+if (typeof data.url !== "string" || !statusUrlPattern.test(data.url)) {
+  throw new Error(
+    "POST.json must contain a valid X status URL like https://x.com/<handle>/status/<id>"
+  );
 }
 mkdirSync("/output", { recursive: true });
 writeFileSync("/output/POST.json", JSON.stringify(data, null, 2) + "\n");
